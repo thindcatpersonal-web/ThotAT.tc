@@ -1,5 +1,7 @@
 # ThotAT.tc — Thot AI 2.3 for the web
 
+**Live site:** https://thindcatpersonal-web.github.io/ThotAT.tc/
+
 ThotAT.tc is the browser edition of Thot AI 2.3: a blue cat AI who reads live
 websites, shows his source, and learns which websites you trust from a 5-star
 rating on every answer. It is a static site — no server, no account and no build
@@ -55,5 +57,5 @@ npx serve ThotAT.tc
 # or simply open ThotAT.tc/index.html
 ```
 
-No npm dependencies are required for the site itself. If this folder is ever
-published to GitHub, the repository should be named **ThotAT.tc**.
+No npm dependencies are required for the site itself. The live site is hosted
+from the public GitHub repository **ThotAT.tc** using GitHub Pages.

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://simple.wikipedia.org https://api.duckduckgo.com https://api.dictionaryapi.dev https://api.groq.com https://photon.komoot.io https://api.open-meteo.com; base-uri 'none'; form-action 'self'"
+  />
+  <title>ThotAT.tc — Thot AI 2.3</title>
+  <meta
+    name="description"
+    content="ThotAT.tc is the web edition of Thot AI 2.3: a blue cat that answers from live websites, rates its own sources and learns which websites you trust."
+  />
+  <meta name="theme-color" content="#041225" />
+  <meta property="og:title" content="ThotAT.tc — Thot AI 2.3" />
+  <meta
+    property="og:description"
+    content="A blue cat AI for the web. Ask anything, read the sources, and rate every answer from one to five stars."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="cat.svg" />
+  <link rel="icon" href="cat.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="rating.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Thot sidebar">
+      <div class="brand">
+        <img class="cat-img brand-cat" src="cat.svg" alt="Thot the blue cat" />
+        <div class="brand-text">
+          <strong>ThotAT.tc</strong>
+          <span>blue cat AI · he/him</span>
+        </div>
+        <button class="icon-btn side-close" id="sideClose" type="button" aria-label="Close menu">✕</button>
+      </div>
+      <div class="edition-chip">Thot AI 2.3 · <b>Rating update</b></div>
+
+      <nav class="nav" aria-label="Pages">
+        <button class="nav-item active" type="button" data-view="chat"><span class="ico">💬</span> Chat</button>
+        <button class="nav-item" type="button" data-view="chats"><span class="ico">💾</span> ThotChats</button>
+        <button class="nav-item" type="button" data-view="calculator"><span class="ico">🧮</span> Calculator</button>
+        <button class="nav-item" type="button" data-view="dictionary"><span class="ico">🔤</span> Dictionary</button>
+        <button class="nav-item" type="button" data-view="notes"><span class="ico">📝</span> ThotNOTE</button>
+        <button class="nav-item" type="button" data-view="settings"><span class="ico">⚙️</span> Settings</button>
+      </nav>
+
+      <div class="side-scroll">
+        <section class="models-card">
+          <div class="side-head">
+            <h3>Thot AI models</h3>
+            <span class="gem-chip" id="gemChip">💎 10</span>
+          </div>
+          <p class="gem-note" id="gemNote">10 free gems a day</p>
+          <div class="model-list" id="modelList" role="list"></div>
+          <p class="model-note" id="modelNote">Pick a model to start chatting.</p>
+        </section>
+
+        <section class="wheel-card">
+          <button class="wheel-btn" id="spinBtn" type="button">
+            <span class="wheel-emoji" id="wheelEmoji">🎡</span>
+            <span class="wheel-copy">
+              <strong>Daily wheel</strong>
+              <small id="wheelNote">One spin a day for credits</small>
+            </span>
+          </button>
+        </section>
+      </div>
+
+      <div class="side-foot">
+        <div class="brain-state"><span class="dot" id="brainDot"></span><span id="brainText">Thot Web · ready</span></div>
+        <p>Web edition 2.3. App launching, message watching, the floating cat and the Music Creator stay in the Windows app.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+        <div class="top-text">
+          <h1 id="viewTitle">Chat</h1>
+          <p id="viewSub">Ask anything — Thot reads live websites and learns which ones you trust.</p>
+        </div>
+        <div class="top-actions">
+          <span class="status-chip" id="modelChip">Edge · 1,000 credits</span>
+          <button class="ghost-btn small" id="newChat" type="button">＋ New chat</button>
+        </div>
+      </header>
+
+      <!-- ------------------------------------------------------------ chat -->
+      <section class="view chat-view" data-view-panel="chat">
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with Thot"></div>
+        <div class="typing hidden" id="typing">
+          <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="typingText">Thot is thinking…</span>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip" type="button" data-send="What is photosynthesis?">What is photosynthesis?</button>
+          <button class="chip" type="button" data-send="Weather in Lagos">Weather in Lagos</button>
+          <button class="chip" type="button" data-send="Define serendipity">Define serendipity</button>
+          <button class="chip" type="button" data-send="Tell me a joke">Tell me a joke</button>
+        </div>
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="input">Message Thot</label>
+          <input id="input" type="text" maxlength="600" placeholder="Ask Thot anything…" />
+          <button class="primary-btn" type="submit" id="sendBtn">Send</button>
+        </form>
+        <p class="chat-note">
+          Thot answers from live websites. Press <b>⭐ Rate this answer</b> to teach him which sites to trust.
+        </p>
+      </section>
+
+      <!-- ----------------------------------------------------------- chats -->
+      <section class="view hidden" data-view-panel="chats">
+        <div class="panel chats-panel">
+          <div class="panel-head">
+            <div>
+              <h2>ThotChats</h2>
+              <p class="panel-sub">Every conversation is saved in this browser. Open one to read it or delete it.</p>
+            </div>
+            <span class="count-chip" id="chatCount">0 chats</span>
+          </div>
+          <div class="chats-body">
+            <div class="chat-list" id="chatList"></div>
+            <div class="chat-detail" id="chatDetail">
+              <p class="model-note">Pick a chat to see what was said.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------ calculator -->
+      <section class="view hidden" data-view-panel="calculator">
+        <div class="panel narrow">
+          <h2>Calculator</h2>
+          <p class="panel-sub">Local arithmetic with + − × ÷, brackets, decimals and %. It costs 0.5 credits.</p>
+          <div class="inline-form">
+            <label class="sr-only" for="calcInput">Sum</label>
+            <input id="calcInput" type="text" placeholder="For example (12 + 8) * 3" />
+            <button class="primary-btn" id="calcGo" type="button">Calculate</button>
+          </div>
+          <div class="calc-result" id="calcResult" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------ dictionary -->
+      <section class="view hidden" data-view-panel="dictionary">
+        <div class="panel narrow">
+          <h2>Dictionary</h2>
+          <p class="panel-sub">Meanings, examples and synonyms from dictionaryapi.dev. Each lookup costs 50 credits.</p>
+          <div class="inline-form">
+            <label class="sr-only" for="dictionaryInput">Word</label>
+            <input id="dictionaryInput" type="text" placeholder="Type any word, for example serendipity" />
+            <button class="primary-btn" id="dictionaryGo" type="button">Look up</button>
+          </div>
+          <div class="dictionary-result" id="dictionaryResult" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------- notes -->
+      <section class="view hidden" data-view-panel="notes">
+        <div class="panel notes-panel">
+          <div class="panel-head">
+            <div>
+              <h2>ThotNOTE</h2>
+              <p class="panel-sub">Notes saved in this browser. Pick Thot AI (Note) and he answers from them.</p>
+            </div>
+            <button class="ghost-btn small" id="newNote" type="button">＋ New note</button>
+          </div>
+          <div class="notes-body">
+            <div class="note-list" id="noteList"></div>
+            <div class="note-editor">
+              <label class="sr-only" for="noteTitle">Note title</label>
+              <input id="noteTitle" type="text" placeholder="Note title" />
+              <label class="sr-only" for="noteBody">Note text</label>
+              <textarea id="noteBody" placeholder="Paste your information here…"></textarea>
+              <div class="note-actions">
+                <button class="primary-btn small" id="saveNote" type="button">Save note</button>
+                <button class="ghost-btn small" id="deleteNote" type="button">Delete</button>
+                <span class="note-status" id="noteStatus"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------- settings -->
+      <section class="view hidden" data-view-panel="settings">
+        <div class="panel settings-panel">
+          <h2>Settings</h2>
+          <p class="panel-sub">Everything is saved in this browser only. There is no account and nothing is uploaded by ThotAT.tc.</p>
+
+          <form class="settings-form" id="settingsForm" autocomplete="off">
+            <fieldset>
+              <legend>About you</legend>
+              <div class="field-grid">
+                <label>Username<input id="pUsername" type="text" placeholder="What should Thot call you?" maxlength="40" /></label>
+                <label>Age<input id="pAge" type="text" placeholder="Your age" maxlength="12" /></label>
+                <label>Favourite colour<input id="pColor" type="text" placeholder="For example blue" maxlength="30" /></label>
+                <label>Favourite food<input id="pFood" type="text" placeholder="For example pizza" maxlength="30" /></label>
+              </div>
+              <button class="primary-btn small" type="submit">Save about me</button>
+            </fieldset>
+
+            <fieldset>
+              <legend>Colour</legend>
+              <p class="field-note">Every colour is free. It recolours the page, the reply bubbles and the cat.</p>
+              <div class="theme-grid" id="themeGrid"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Brain</legend>
+              <label>Answers come from
+                <select id="setBrain">
+                  <option value="web">Thot Web — live Wikipedia, weather and dictionary</option>
+                  <option value="groq">Groq AI — needs your own API key</option>
+                </select>
+              </label>
+              <label>Groq API key
+                <input id="setGroqKey" type="password" placeholder="gsk_…" autocomplete="off" />
+              </label>
+              <p class="field-note">The key is stored in this browser's localStorage and sent only to api.groq.com. Leave it empty to stay on Thot Web. Get a key at console.groq.com.</p>
+              <label class="check"><input id="setAutoRead" type="checkbox" /> Read every answer out loud</label>
+              <button class="primary-btn small" type="submit">Save brain settings</button>
+            </fieldset>
+
+            <fieldset>
+              <legend>Memory</legend>
+              <p class="field-note">Type <code>/memory your note</code> in chat and Thot keeps it for Groq answers. <span id="memoryCount">0 saved</span></p>
+              <button class="ghost-btn small" id="clearMemory" type="button">Clear memory</button>
+            </fieldset>
+          </form>
+
+          <section class="about-card">
+            <h3>About this web edition</h3>
+            <p>
+              ThotAT.tc is Thot AI 2.3 for the browser. It answers from live websites, runs the full
+              ⭐ rating system and saves chats, ratings and credits in this browser.
+            </p>
+            <p>
+              The Windows app adds opening and closing apps, message watching, the floating cat, the
+              Music Creator and the song player. Those need a desktop, so they stay there.
+            </p>
+            <div class="about-actions">
+              <button class="ghost-btn small" id="resetData" type="button">Reset all web data</button>
+              <span class="version-tag">Thot AI 2.3 · web</span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- first-visit card -->
+  <div class="modal hidden" id="welcome">
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <span class="welcome-shine" aria-hidden="true"></span>
+      <span class="welcome-badge">⭐ THOT 2.3 · WEB EDITION</span>
+      <img class="welcome-cat cat-img" src="cat.svg" alt="" />
+      <h2 id="welcomeTitle">Mew! I'm Thot.</h2>
+      <p class="welcome-sub">A blue cat AI who reads the web, and learns which websites you trust.</p>
+      <ul class="welcome-list">
+        <li><strong>🌐 Live answers</strong> — Wikipedia, weather and dictionary, right in the browser.</li>
+        <li><strong>⭐ Rate every answer</strong> — 5 stars makes me mostly use that website, 4 uses it 60%, 2 uses it 20%, 1 uses it 5%. Three stars opens two extra questions.</li>
+        <li><strong>💾 Yours in this browser</strong> — chats, credits, gems, themes and ratings stay on this device.</li>
+      </ul>
+      <button class="primary-btn" id="welcomeClose" type="button">Start chatting</button>
+      <p class="welcome-foot">ThotAT.tc · No account needed</p>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <div id="ratingRoot"></div>
+
+  <script src="ratings.js"></script>
+  <script src="rating-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
